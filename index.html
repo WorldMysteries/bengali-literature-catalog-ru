@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untold Archive — Каталог бенгальской литературы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-muted: #EFECE6;
+      --text-ink: #141413;
+      --text-muted: #57534E;
+      --border-hairline: #E4E0D8;
+      --accent-lapis: #1B365D;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .site-header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(248, 247, 244, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-stats {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .hero-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0 0 16px;
+      max-width: 18ch;
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 66ch;
+      margin: 0 0 28px;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .toc-nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-ink);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toc-nav a:hover {
+      color: var(--accent-lapis);
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .catalog-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      max-width: 72ch;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-lapis);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .section-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .authors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .author-card,
+    .author-details {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .author-details { padding: 0; }
+
+    .author-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid transparent;
+    }
+
+    .author-details[open] .author-summary {
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .author-summary::-webkit-details-marker { display: none; }
+
+    .author-heading strong {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .author-years, .tabular {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .author-body { padding: 18px 24px 24px; }
+
+    .author-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .author-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .author-role {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .author-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .author-bio {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .works-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .work-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .work-item:target {
+      background: rgba(27, 54, 93, 0.05);
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
+    }
+
+    .work-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+    }
+
+    .work-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .work-link {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--accent-lapis);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(27, 54, 93, 0.28);
+      transition: border-color 0.15s ease;
+    }
+
+    .work-link:hover {
+      border-bottom-color: var(--accent-lapis);
+    }
+
+    .work-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-summary {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      padding: 36px 0 48px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .authors-grid { grid-template-columns: 1fr; }
+      .work-meta { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="https://untoldarchive.com/ru/">Untold Archive</a>
+      <div class="header-stats">5 разделов · 18 авторов · 22 произведений</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="hero-kicker">Литературный архив · Сводный указатель</p>
+      <h1 class="hero-title">Каталог бенгальской литературы</h1>
+      <p class="hero-lead">
+        Систематизированное собрание на русском языке в трёх уровнях: эпохи и литературные разделы от древнейших бенгальских песен до современной прозы, великие поэты и писатели и их главные произведения.
+      </p>
+      <nav class="toc-nav" aria-label="Разделы каталога">
+        <a href="#bn-medieval">Раздел I: Древность и средневековье</a>
+        <a href="#bn-renaissance">Раздел II: Бенгальский ренессанс</a>
+        <a href="#bn-tagore">Раздел III: Рабиндранат Тагор</a>
+        <a href="#bn-modern">Раздел IV: Новая проза и мятежная поэзия</a>
+        <a href="#bn-postwar">Раздел V: После 1947 года</a>
+      </nav>
+    </section>
+
+      <section class="catalog-section" id="bn-medieval">
+        <div class="section-header">
+          <p class="section-kicker">Раздел I · X–XVIII века</p>
+          <h2 class="section-title">Древность и средневековье</h2>
+          <p class="section-desc">От древнейших песен на бенгальском языке до придворной поэзии: мистические песни, пересказы эпосов и жанр мангалкавья.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-charyapada">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Чарьяпады (анонимные сиддхи)</h3>
+                  <p class="author-role">Древнейшие песни бенгальской словесности · <span class="tabular">X–XII вв.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Буддийские мистические песни, сложенные учителями-сиддхами; рукопись была найдена в Непале в начале XX века.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-charyapada-charyapady">
+                  <div class="work-row">
+                    <span class="work-code">БН-01.01</span>
+                    <a class="work-link" href="./works/charyapada-charyapady.html">Чарьяпады</a>
+                    <span class="work-meta">X–XII вв. · Мистические песни</span>
+                  </div>
+                  <p class="work-summary">Сборник символических песен о духовном пути, написанных на раннем языке, предшествовавшем современному бенгальскому.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-chandidas">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бору Чондидаш</h3>
+                  <p class="author-role">Поэт-вайшнав · <span class="tabular">XIV–XV вв. (датировка спорна)</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор произведения о любви Кришны и Радхи; о его жизни известно мало, а личность остаётся предметом дискуссий.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-chandidas-shrikrishna-kirtan">
+                  <div class="work-row">
+                    <span class="work-code">БН-01.02</span>
+                    <a class="work-link" href="./works/chandidas-shrikrishna-kirtan.html">Шрикришна-киртон</a>
+                    <span class="work-meta">XIV–XV вв. (датировка спорна) · Поэма-киртан</span>
+                  </div>
+                  <p class="work-summary">Поэма о любви Кришны и Радхи, исполнявшаяся в форме песенного повествования.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-krittibas">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Кирттибас Оджха</h3>
+                  <p class="author-role">Поэт-переводчик эпоса · <span class="tabular">XV в.</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Бенгальский поэт, пересказавший санскритскую «Рамаяну» народным языком.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-krittibas-ramayana">
+                  <div class="work-row">
+                    <span class="work-code">БН-01.03</span>
+                    <a class="work-link" href="./works/krittibas-ramayana.html">Рамаяна Кирттибаса (Шри Рам Панчали)</a>
+                    <span class="work-meta">XV в. · Поэма-пересказ</span>
+                  </div>
+                  <p class="work-summary">Бенгальский пересказ истории Рамы, рассчитанный на народную аудиторию и исполнение вслух.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-alaol">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Алаол</h3>
+                  <p class="author-role">Придворный поэт Аракана · <span class="tabular">ок. 1607–1680</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт мусульманской традиции, писавший при дворе Аракана и переводивший на бенгальский персидские и хинди-тексты.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-alaol-padmavati">
+                  <div class="work-row">
+                    <span class="work-code">БН-01.04</span>
+                    <a class="work-link" href="./works/alaol-padmavati.html">Падмавати</a>
+                    <span class="work-meta">1648 · Поэма</span>
+                  </div>
+                  <p class="work-summary">Бенгальская обработка поэмы Малика Мухаммада Джаяси о царице Падмавати из Читтора.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-bharatchandra">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бхаратчондро Рай</h3>
+                  <p class="author-role">Придворный поэт Кришнонагора · <span class="tabular">1712–1760</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт, служивший при дворе раджи Кришначондро и ставший одним из заметных авторов позднего средневековья.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-bharatchandra-annadamongol">
+                  <div class="work-row">
+                    <span class="work-code">БН-01.05</span>
+                    <a class="work-link" href="./works/bharatchandra-annadamongol.html">Аннадамонгол</a>
+                    <span class="work-meta">1752 · Поэма жанра мангалкавья</span>
+                  </div>
+                  <p class="work-summary">Поэма о богине Аннаде, соединяющая религиозный сюжет с любовной историей Видьи и Сундара.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="bn-renaissance">
+        <div class="section-header">
+          <p class="section-kicker">Раздел II · XIX век</p>
+          <h2 class="section-title">Бенгальский ренессанс</h2>
+          <p class="section-desc">Столетие, когда в Бенгалии появились современная драма, эпическая поэма новой формы и первые романы.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-modhushudon">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Майкл Модхушудон Дотто</h3>
+                  <p class="author-role">Поэт и драматург · <span class="tabular">1824–1873</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Обновитель бенгальской поэзии, введший белый стих и новые жанры.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-modhushudon-meghnadbodh">
+                  <div class="work-row">
+                    <span class="work-code">БН-02.01</span>
+                    <a class="work-link" href="./works/modhushudon-meghnadbodh.html">Мегхнадбодх</a>
+                    <span class="work-meta">1861 · Эпическая поэма</span>
+                  </div>
+                  <p class="work-summary">Поэма о гибели Мегхнады, сына Раваны, в которой события «Рамаяны» увидены с позиции противника Рамы.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-dinabandhu">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Диноробондху Митро</h3>
+                  <p class="author-role">Драматург · <span class="tabular">1830–1873</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор социальной драмы о положении бенгальского крестьянства.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-dinabandhu-nil-darpan">
+                  <div class="work-row">
+                    <span class="work-code">БН-02.02</span>
+                    <a class="work-link" href="./works/dinabandhu-nil-darpan.html">Зеркало индиго (Нил Дарпон)</a>
+                    <span class="work-meta">1860 · Драма</span>
+                  </div>
+                  <p class="work-summary">Пьеса о произволе европейских плантаторов индиго и страданиях бенгальских крестьян.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-bankim">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бонкимчондро Чоттопаддхай</h3>
+                  <p class="author-role">Романист · <span class="tabular">1838–1894</span></p>
+                </div>
+                <span class="author-count">2 произв.</span>
+              </header>
+              <p class="author-bio">Один из основоположников бенгальского романа.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-bankim-durgeshnandini">
+                  <div class="work-row">
+                    <span class="work-code">БН-02.03</span>
+                    <a class="work-link" href="./works/bankim-durgeshnandini.html">Дургешнондини</a>
+                    <span class="work-meta">1865 · Исторический роман</span>
+                  </div>
+                  <p class="work-summary">Роман о любви и политических интригах времён борьбы могольской власти и бенгальских правителей.</p>
+                </li>
+                <li class="work-item" id="work-bankim-anandamath">
+                  <div class="work-row">
+                    <span class="work-code">БН-02.04</span>
+                    <a class="work-link" href="./works/bankim-anandamath.html">Обитель блаженства (Анандомотх)</a>
+                    <span class="work-meta">1882 · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман о восстании санньяси в Бенгалии XVIII века, содержащий песню «Вонде Матарам».</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="bn-tagore">
+        <div class="section-header">
+          <p class="section-kicker">Раздел III · 1892–1916</p>
+          <h2 class="section-title">Рабиндранат Тагор</h2>
+          <p class="section-desc">Центральная фигура бенгальской и всей южноазиатской литературы нового времени: поэт, романист, мастер рассказа.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-tagore">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Рабиндранат Тагор</h3>
+                  <p class="author-role">Поэт, прозаик, драматург; лауреат Нобелевской премии (1913) · <span class="tabular">1861–1941</span></p>
+                </div>
+                <span class="author-count">4 произв.</span>
+              </header>
+              <p class="author-bio">Бенгальский писатель, создавший сотни стихотворений, рассказов и романов и первым среди неевропейцев получивший Нобелевскую премию по литературе.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-tagore-gitanjali">
+                  <div class="work-row">
+                    <span class="work-code">БН-03.01</span>
+                    <a class="work-link" href="./works/tagore-gitanjali.html">Гитанджали («Жертвенные песни»)</a>
+                    <span class="work-meta">1910 · Сборник стихов</span>
+                  </div>
+                  <p class="work-summary">Лирические песни-молитвы, обращённые к Богу и миру, соединяющие простоту слова с духовной глубиной.</p>
+                </li>
+                <li class="work-item" id="work-tagore-chokher-bali">
+                  <div class="work-row">
+                    <span class="work-code">БН-03.02</span>
+                    <a class="work-link" href="./works/tagore-chokher-bali.html">Чокер Бали («Песчинка в глазу»)</a>
+                    <span class="work-meta">1903 · Роман</span>
+                  </div>
+                  <p class="work-summary">История вдовы Бинодини, нарушающей семейный покой и вынуждающей героев увидеть истинные чувства.</p>
+                </li>
+                <li class="work-item" id="work-tagore-kabuliwala">
+                  <div class="work-row">
+                    <span class="work-code">БН-03.03</span>
+                    <a class="work-link" href="./works/tagore-kabuliwala.html">Кабулиец</a>
+                    <span class="work-meta">1892 · Рассказ</span>
+                  </div>
+                  <p class="work-summary">Трогательный рассказ о дружбе афганского торговца и маленькой бенгальской девочки Мини.</p>
+                </li>
+                <li class="work-item" id="work-tagore-gora">
+                  <div class="work-row">
+                    <span class="work-code">БН-03.04</span>
+                    <a class="work-link" href="./works/tagore-gora.html">Гора</a>
+                    <span class="work-meta">1910 · Роман</span>
+                  </div>
+                  <p class="work-summary">История молодого бенгальца Горы, защитника традиции, узнающего тайну своего происхождения.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="bn-modern">
+        <div class="section-header">
+          <p class="section-kicker">Раздел IV · 1905–1942</p>
+          <h2 class="section-title">Новая проза и мятежная поэзия</h2>
+          <p class="section-desc">Первая половина XX века: женская проза, социальный и деревенский роман, поэзия протеста и поэзия тонкой лирики.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-rokeya">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Рокея Сахават Хоссейн</h3>
+                  <p class="author-role">Писательница и общественная деятельница · <span class="tabular">1880–1932</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Просветительница, боровшаяся за образование для девочек и права женщин.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-rokeya-mechta-sultany">
+                  <div class="work-row">
+                    <span class="work-code">БН-04.01</span>
+                    <a class="work-link" href="./works/rokeya-mechta-sultany.html">Мечта Султаны</a>
+                    <span class="work-meta">1905 · Утопическая повесть</span>
+                  </div>
+                  <p class="work-summary">Повесть, написанная на английском, о стране, где мужчины и женщины поменялись общественными ролями.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-sarat">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Шоротчондро Чоттопаддхай</h3>
+                  <p class="author-role">Романист · <span class="tabular">1876–1938</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых читаемых бенгальских прозаиков, чьи романы отражают судьбы простых людей и женщин.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-sarat-devdas">
+                  <div class="work-row">
+                    <span class="work-code">БН-04.02</span>
+                    <a class="work-link" href="./works/sarat-devdas.html">Дэвдас</a>
+                    <span class="work-meta">1917 · Роман</span>
+                  </div>
+                  <p class="work-summary">Трагическая история любви Дэвдаса и Парвати, обречённой на разлуку из-за сословных предрассудков.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-nazrul">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Кази Назрул Ислам</h3>
+                  <p class="author-role">Поэт-«мятежник» · <span class="tabular">1899–1976</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Поэт и композитор, чьи стихи звали к свободе и социальному равенству.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-nazrul-bidrohi">
+                  <div class="work-row">
+                    <span class="work-code">БН-04.03</span>
+                    <a class="work-link" href="./works/nazrul-bidrohi.html">Бидрохи («Мятежник»)</a>
+                    <span class="work-meta">1922 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Страстное стихотворение-манифест о непокорности духа и отказе подчиняться несправедливости.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-bibhutibhushan">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Бибхутибхушон Бондопаддхай</h3>
+                  <p class="author-role">Романист · <span class="tabular">1894–1950</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, прославившийся романами о бенгальской деревне.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-bibhutibhushan-pather-panchali">
+                  <div class="work-row">
+                    <span class="work-code">БН-04.04</span>
+                    <a class="work-link" href="./works/bibhutibhushan-pather-panchali.html">Патхер Панчали («Песнь дороги»)</a>
+                    <span class="work-meta">1929 · Роман</span>
+                  </div>
+                  <p class="work-summary">История детства Опу и его сестры Дурги в бенгальской деревне.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-jibanananda">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Джибонанондо Дас</h3>
+                  <p class="author-role">Поэт · <span class="tabular">1899–1954</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Один из самых влиятельных бенгальских поэтов XX века, автор лирики о природе, одиночестве и времени.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-jibanananda-banalata-sen">
+                  <div class="work-row">
+                    <span class="work-code">БН-04.05</span>
+                    <a class="work-link" href="./works/jibanananda-banalata-sen.html">Банолата Шен</a>
+                    <span class="work-meta">1934 · Стихотворение</span>
+                  </div>
+                  <p class="work-summary">Лирическое стихотворение о тоске по недостижимой красоте, ставшее его самым известным произведением.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-manik">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Маник Бондопаддхай</h3>
+                  <p class="author-role">Романист · <span class="tabular">1908–1956</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, чьи романы рассказывают о жизни бедняков и вызывают социальную проблематику.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-manik-padma-nadir-majhi">
+                  <div class="work-row">
+                    <span class="work-code">БН-04.06</span>
+                    <a class="work-link" href="./works/manik-padma-nadir-majhi.html">Река Падма и лодочник</a>
+                    <span class="work-meta">1936 · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман о рыбаках с берегов Падмы и судьбе Кубера, оказавшегося на таинственном острове.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="bn-postwar">
+        <div class="section-header">
+          <p class="section-kicker">Раздел V · 1948–1981</p>
+          <h2 class="section-title">После 1947 года</h2>
+          <p class="section-desc">Литература на обоих берегах разделённой Бенгалии: деревенская драма, роман о бунтарях и историческая панорама Калькутты.</p>
+        </div>
+        <div class="authors-grid">
+
+            <article class="author-card" id="author-waliullah">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сайед Валиулла</h3>
+                  <p class="author-role">Прозаик Восточной Бенгалии · <span class="tabular">1922–1971</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писатель, ставший одним из основателей прозы современного Бангладеш.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-waliullah-lalshalu">
+                  <div class="work-row">
+                    <span class="work-code">БН-05.01</span>
+                    <a class="work-link" href="./works/waliullah-lalshalu.html">Лалшалу</a>
+                    <span class="work-meta">1948 · Роман</span>
+                  </div>
+                  <p class="work-summary">Роман о Маджиде, который использует народную веру в корыстных целях в бедной деревне.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-mahasweta">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Махашвета Деви</h3>
+                  <p class="author-role">Писательница и общественная деятельница · <span class="tabular">1926–2016</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Писательница и активистка, писавшая о судьбах племён и угнетённых.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-mahasweta-mat-1084">
+                  <div class="work-row">
+                    <span class="work-code">БН-05.02</span>
+                    <a class="work-link" href="./works/mahasweta-mat-1084.html">Мать 1084</a>
+                    <span class="work-meta">1974 · Роман</span>
+                  </div>
+                  <p class="work-summary">История матери Сужаты, узнающей, что её сын, участник левацкого движения, убит; его труп получил номер 1084.</p>
+                </li>
+              </ul>
+            </article>
+
+            <article class="author-card" id="author-sunil">
+              <header class="author-header">
+                <div>
+                  <h3 class="author-name">Сунил Гонгопаддхай</h3>
+                  <p class="author-role">Поэт и романист · <span class="tabular">1934–2012</span></p>
+                </div>
+                <span class="author-count">1 произв.</span>
+              </header>
+              <p class="author-bio">Автор лирики и крупных исторических романов.</p>
+              <ul class="works-list">
+                <li class="work-item" id="work-sunil-sei-samay">
+                  <div class="work-row">
+                    <span class="work-code">БН-05.03</span>
+                    <a class="work-link" href="./works/sunil-sei-samay.html">Те дни (Шей Шомой)</a>
+                    <span class="work-meta">1981 · Исторический роман</span>
+                  </div>
+                  <p class="work-summary">Широкая картина жизни Калькутты XIX века и пробуждения бенгальского общества.</p>
+                </li>
+              </ul>
+            </article>
+        </div>
+      </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>Untold Archive — Собрание бенгальской литературы</span>
+    <span>© <a href="https://untoldarchive.com/ru/" class="work-link">UntoldArchive.com</a></span>
+  </footer>
+</body>
+</html>
